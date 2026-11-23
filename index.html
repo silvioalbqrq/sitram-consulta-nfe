@@ -632,9 +632,21 @@ async function reconsultarPendentes() {
   ordenarERender();
   log('Reconsulta de pendentes concluída.');
 }
+// Data de emissão p/ ordenar: SITRAM (data_fato_gerador) → CSV (ISO ou dd/mm/aaaa) → '9999-12-31' (fim da lista)
+function dataEmissao(r) {
+  const s = String(r.data_fato_gerador || ((INFO_MAP[r.chave] || {}).data_csv || ''));
+  const iso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return iso[0];
+  const br = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  return br ? `${br[3]}-${br[2]}-${br[1]}` : '9999-12-31';
+}
 function ordenarERender() {
+  // relatório: notas da menor data de emissão para a maior (sem data fica por último)
   const ordem = new Map(CHAVES.map((c, i) => [c, i]));
-  RESULTADOS.sort((a, b) => (ordem.get(a.chave) ?? 0) - (ordem.get(b.chave) ?? 0));
+  RESULTADOS.sort((a, b) => {
+    const da = dataEmissao(a), db = dataEmissao(b);
+    return da < db ? -1 : da > db ? 1 : (ordem.get(a.chave) ?? 0) - (ordem.get(b.chave) ?? 0);
+  });
   atualizarCabecalhoImpressao();
   renderTabela(); atualizarResumo();
 }
