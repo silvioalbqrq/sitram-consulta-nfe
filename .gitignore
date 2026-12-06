@@ -10,3 +10,7 @@ chrome-perfil-vmf/
 Downloads/
 XML_NFe/
 *.bak
+
+# RAR legado e temporarios
+*.rar
+relatorio-sitram.html

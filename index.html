@@ -3,17 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Consulta em lote de chaves NF-e interestaduais no SITRAM/SEFAZ-CE: paga, a pagar ou não selada. Exporta CSV/XLSX e imprime em A4 (20+ notas por página).">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://sitram-consulta-nfe.onrender.com https://sitram-consulta-nfe-production.up.railway.app http://127.0.0.1:8001 http://localhost:8001; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'https://cdn.sheetjs.com'; worker-src 'none'">
 <title>Consulta NFe Interestadual — SITRAM/SEFAZ-CE</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://silvioalbqrq.github.io/sitram-consulta-nfe/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="SITRAM NFe">
+<meta property="og:title" content="Consulta NFe Interestadual — SITRAM/SEFAZ-CE">
+<meta property="og:description" content="Consulta em lote de chaves NF-e interestaduais no SITRAM/SEFAZ-CE: paga, a pagar ou não selada. Exporta CSV/XLSX e imprime em A4.">
+<meta property="og:url" content="https://silvioalbqrq.github.io/sitram-consulta-nfe/">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="fonts/plus-jakarta-sans-VI.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topbar no-print">
   <div class="wrap topbar-inner">
@@ -37,30 +46,30 @@
   </div>
 </header>
 
-<section class="hero no-print" id="topo">
+<section class="hero no-print" id="topo" aria-labelledby="titulo-hero">
   <div class="wrap hero-inner">
     <p class="eyebrow">Hub Fiscal · Reforma Tributária EC 132/2023 · LC 214/2025</p>
-    <h1>Consulta NFe Interestadual — SITRAM/SEFAZ-CE</h1>
+    <h1 id="titulo-hero">Consulta NFe Interestadual — SITRAM/SEFAZ-CE</h1>
     <p class="hero-sub">Lote por chave de acesso (44 dígitos) · Situação: paga ou não · Fonte: portal-sitram.sefaz.ce.gov.br · <a href="https://silvioalbqrq.github.io/portal-fiscal/">Hub Fiscal</a></p>
-    <div class="hero-badges">
+    <p class="hero-badges">
       <span>Chave de 44 dígitos</span>
       <span>Somente emitente de fora do CE</span>
       <span>CSV / TXT · XLSX</span>
-    </div>
-    <div class="backend-bar no-print">
+    </p>
+    <div class="backend-bar">
       <label for="backendUrl">Backend:</label>
-      <button type="button" id="btnModoOnline" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold" title="Usar Render">Online</button>
-      <button type="button" id="btnModoLocal" class="bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold" title="Usar backend local">Local</button>
-      <input id="backendUrl" placeholder="URL do backend" class="text-slate-800 text-xs" title="URL do backend">
+      <button type="button" id="btnModoOnline" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold" title="Usar Render" aria-pressed="true">Online</button>
+      <button type="button" id="btnModoLocal" class="bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold" title="Usar backend local" aria-pressed="false">Local</button>
+      <input id="backendUrl" placeholder="URL do backend" class="text-slate-800 text-xs" title="URL do backend" autocomplete="url" inputmode="url" spellcheck="false">
       <button type="button" id="btnSalvarBackend" class="bg-slate-600 hover:bg-slate-500 text-white text-xs" title="Salvar URL">Salvar</button>
-      <span id="backendStatus" class="bg-slate-700 text-slate-200">não testado</span>
+      <span id="backendStatus" class="bg-slate-700 text-slate-200" role="status" aria-live="polite">não testado</span>
     </div>
   </div>
 </section>
 
-<main class="space-y-6">
+<main id="conteudo" tabindex="-1">
 
-  <div id="alertaApiSitram" class="hidden no-print rounded-2xl border p-4 text-sm">
+  <div id="alertaApiSitram" class="hidden no-print rounded-2xl border p-4 text-sm" role="alert">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
         <p id="alertaApiTitulo" class="font-bold"></p>
@@ -71,13 +80,13 @@
   </div>
 
   <div id="como-usar" class="bg-white rounded-2xl border border-slate-200 p-5 text-sm no-print">
-    <h2 class="font-bold mb-2"><i class="fa-solid fa-circle-info text-slate-900 mr-1"></i>Como usar</h2>
+    <h2 class="font-bold mb-2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor"/></svg>Como usar</h2>
     <ol class="list-decimal ml-5 space-y-1 text-slate-600">
       <li><strong>Online:</strong> clique em <strong>Online</strong> (usa o Render automaticamente). Status deve ficar verde.</li>
       <li><strong>Local:</strong> clique em <strong>Local</strong> e rode o <code class="bg-slate-100 px-1 rounded">iniciar_sitram.bat</code> no PC. Não feche a janela preta enquanto usar.</li>
       <li>Envie o <strong>.csv ou .txt</strong> (o site localiza as chaves de 44 dígitos sozinho, mesmo com CNPJ e valores na linha) ou cole as chaves.</li>
       <li>Clique em <strong>Consultar lote</strong>. Para impressão compacta (20+ linhas/página), use <strong>Imprimir Resultado</strong>.</li>
-      <li>Exporte o resultado em CSV ou XLSX.</li>
+      <li>Exporte o resultado em CSV ou XLSX (o XLSX só é carregado ao clicar no botão).</li>
       <li><strong>Online:</strong> backend monitorado 24/7 (UptimeRobot). Se uma consulta inicial demorar, o backend estava acordando de um repouso — tente de novo em ~1 min.</li>
     </ol>
     <div class="mt-3 bg-slate-900 text-slate-200 p-3 rounded-xl text-xs">
@@ -97,7 +106,7 @@
   </div>
 
   <div class="bg-white rounded-2xl border border-slate-200 p-5 text-sm no-print">
-    <h2 class="font-bold mb-2"><i class="fa-solid fa-screwdriver-wrench text-slate-900 mr-1"></i>Limitações conhecidas e melhorias desta versão</h2>
+    <h2 class="font-bold mb-2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6l-3 3-2.9-2.9 3-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Limitações conhecidas e melhorias desta versão</h2>
     <ul class="list-disc ml-5 space-y-1 text-xs text-slate-600">
       <li><strong>Cancelada separada:</strong> SITRAM devolve “não encontrada” também para NF cancelada. Agora o site lê a coluna <code>Indicadores</code> do CSV (CANCELADA/DENEGADA/AUTORIZADA) e classifica como <strong>CANCELADA</strong> sem consultar — não cai mais em “NÃO SELADA”. Resumo, filtro e export incluem a coluna.</li>
       <li><strong>Validação da chave:</strong> 44 dígitos + modelo 55 + dígito verificador (módulo 11). Chave inválida entra como <strong>INVÁLIDA</strong>, não é enviada ao SITRAM e conta em ERROS.</li>
@@ -110,63 +119,66 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 p-5">
-      <h2 class="font-bold mb-3"><i class="fa-solid fa-file-csv text-slate-900 mr-1"></i>1. Arquivo CSV / TXT</h2>
-      <div id="dropzone" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-slate-900 transition">
-        <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400"></i>
-        <p class="text-sm mt-2">Arraste <strong>.csv ou .txt</strong> (pode ser mais de um) aqui ou <span class="text-slate-900 font-bold underline">clique para selecionar</span></p>
-        <p class="text-xs text-slate-400 mt-1">Ex.: “Informações Fiscais - NF-e - Destinatário … .csv” — o site lê chave, número, valor e indicador (AUTORIZADA/CANCELADA) sozinho</p>
-        <input id="fileInput" type="file" accept=".csv,.txt,.CSV,.TXT" multiple class="hidden">
+      <h2 class="font-bold mb-3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 4v6h6M8 15h8M8 18h5" fill="none" stroke="currentColor" stroke-width="2"/></svg>1. Arquivo CSV / TXT</h2>
+      <div id="dropzone" class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer transition" role="button" tabindex="0" aria-describedby="dzHint">
+        <svg class="ic text-3xl text-slate-500" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.6-10A6.5 6.5 0 0 1 18.8 9.3 4 4 0 0 1 18 17.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12v8m0-8-3 3m3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="text-sm mt-2">Arraste <strong>.csv ou .txt</strong> (pode ser mais de um) aqui ou <span class="dz-link">clique para selecionar</span></p>
+        <p id="dzHint" class="dz-hint mt-1">Ex.: “Informações Fiscais - NF-e - Destinatário … .csv” — o site lê chave, número, valor e indicador (AUTORIZADA/CANCELADA) sozinho</p>
+        <input id="fileInput" type="file" accept=".csv,.txt,.CSV,.TXT" multiple class="hidden" aria-label="Arquivos CSV ou TXT com as chaves das notas">
       </div>
-      <div id="fileInfo" class="text-xs text-slate-500 mt-2"></div>
+      <div id="fileInfo" class="text-xs text-slate-600 mt-2" role="status" aria-live="polite"></div>
     </div>
     <div class="bg-white rounded-2xl border border-slate-200 p-5">
-      <h2 class="font-bold mb-3"><i class="fa-solid fa-paste text-slate-900 mr-1"></i>2. Ou cole as chaves</h2>
-      <textarea id="pasteArea" rows="6" placeholder="Cole as chaves de 44 dígitos (uma por linha, ou separadas por ; , espaço)&#10;Ex.: 35260961797924001984550050007861161882059776" class="w-full text-xs font-mono border border-slate-300 rounded-xl p-3"></textarea>
+      <h2 class="font-bold mb-3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v4h6V3M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>2. Ou cole as chaves</h2>
+      <label for="pasteArea" class="sr-only">Chaves de 44 dígitos para colar</label>
+      <textarea id="pasteArea" rows="6" placeholder="Cole as chaves de 44 dígitos (uma por linha, ou separadas por ; , espaço)&#10;Ex.: 35260961797924001984550050007861161882059776" class="w-full text-xs font-mono border border-slate-300 rounded-xl p-3" inputmode="numeric" spellcheck="false"></textarea>
       <div class="flex gap-2 mt-2 flex-wrap">
-        <button onclick="usarTextoColado()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg"><i class="fa-solid fa-arrow-down mr-1"></i>Carregar texto</button>
-        <button onclick="adicionarChaveUnica()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i>Adicionar 1 chave</button>
-        <input id="chaveUnica" placeholder="chave única de 44 dígitos" class="flex-1 min-w-[200px] text-xs font-mono border border-slate-300 rounded-lg px-3 py-2">
+        <button type="button" data-acao="usarTextoColado" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m0 0-5-5m5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Carregar texto</button>
+        <button type="button" data-acao="adicionarChaveUnica" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Adicionar 1 chave</button>
+        <label for="chaveUnica" class="sr-only">Chave única de 44 dígitos</label>
+        <input id="chaveUnica" placeholder="chave única de 44 dígitos" class="flex-1 min-w-[200px] text-xs font-mono border border-slate-300 rounded-lg px-3 py-2" inputmode="numeric" autocomplete="off" spellcheck="false">
       </div>
     </div>
   </div>
 
   <div id="consultar" class="bg-white rounded-2xl border border-slate-200 p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="font-bold"><i class="fa-solid fa-list-check text-slate-900 mr-1"></i>3. Chaves carregadas: <span id="countChaves">0</span></h2>
+      <h2 class="font-bold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>3. Chaves carregadas: <span id="countChaves">0</span></h2>
       <div class="flex gap-2 flex-wrap no-print">
-        <button onclick="limparTudo()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold px-4 py-2 rounded-lg"><i class="fa-solid fa-trash mr-1"></i>Limpar</button>
-        <button id="btnCancelar" onclick="cancelarConsulta()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-4 py-2 rounded-lg hidden"><i class="fa-solid fa-stop mr-1"></i>Cancelar</button>
-        <button id="btnPendentes" onclick="reconsultarPendentes()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold px-4 py-2 rounded-lg" title="Consulta só NÃO SELADA + ERROS"><i class="fa-solid fa-rotate-right mr-1"></i>Reconsultar pendentes</button>
-        <button id="btnConsultar" onclick="consultarLote()" class="sitram-primary text-white text-sm font-bold px-6 py-2 rounded-lg disabled:opacity-50" disabled><i class="fa-solid fa-magnifying-glass mr-1"></i>Consultar lote no SITRAM</button>
+        <button type="button" data-acao="limparTudo" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Limpar</button>
+        <button type="button" id="btnCancelar" data-acao="cancelarConsulta" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-4 py-2 rounded-lg hidden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>Cancelar</button>
+        <button type="button" id="btnPendentes" data-acao="reconsultarPendentes" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold px-4 py-2 rounded-lg" title="Consulta só NÃO SELADA + ERROS"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reconsultar pendentes</button>
+        <button type="button" id="btnConsultar" data-acao="consultarLote" class="sitram-primary text-white text-sm font-bold px-6 py-2 rounded-lg disabled:opacity-50" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Consultar lote no SITRAM</button>
       </div>
     </div>
     <div id="statsLote" class="mt-3 flex flex-wrap gap-2 text-[11px] no-print"></div>
-    <div id="chavesPreview" class="mt-3 text-xs font-mono text-slate-500 max-h-24 overflow-y-auto no-print"></div>
+    <div id="chavesPreview" class="mt-3 text-xs font-mono text-slate-600 max-h-24 overflow-y-auto no-print"></div>
     <div class="mt-3 no-print">
-      <div class="flex justify-between text-xs text-slate-500 mb-1"><span id="progressLabel">Aguardando consulta…</span><span id="progressPct"></span></div>
-      <div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div id="progressBar" class="h-2 sitram-navy rounded-full transition-all" style="width:0%"></div></div>
+      <div class="flex justify-between text-xs text-slate-600 mb-1"><span id="progressLabel" role="status" aria-live="polite">Aguardando consulta…</span><span id="progressPct"></span></div>
+      <progress id="progressBar" class="progress" max="100" value="0" aria-labelledby="progressLabel"></progress>
     </div>
-    <div id="log" class="mt-2 text-xs text-slate-500 no-print"></div>
+    <div id="log" class="mt-2 text-xs text-slate-600 no-print" role="log" aria-label="Registro de atividades"></div>
   </div>
 
   <div id="printHead"></div>
 
   <div id="resumo" class="grid grid-cols-2 md:grid-cols-8 gap-3 hidden">
-    <div class="bg-white rounded-xl border p-4 text-center"><div class="text-xs text-slate-500">TOTAL</div><div id="rTotal" class="text-2xl font-black">0</div></div>
+    <div class="bg-white rounded-xl border p-4 text-center"><div class="text-xs text-slate-600">TOTAL</div><div id="rTotal" class="text-2xl font-black">0</div></div>
     <div class="bg-white rounded-xl border border-emerald-300 p-4 text-center"><div class="text-xs text-emerald-700">PAGAS</div><div id="rPagas" class="text-2xl font-black text-emerald-700">0</div></div>
     <div class="bg-white rounded-xl border border-rose-300 p-4 text-center"><div class="text-xs text-rose-700">A PAGAR</div><div id="rAPagar" class="text-2xl font-black text-rose-700">0</div></div>
-    <div class="bg-white rounded-xl border border-slate-300 p-4 text-center"><div class="text-xs text-slate-500">SEM COBRANÇA</div><div id="rSemCob" class="text-2xl font-black text-slate-600">0</div></div>
+    <div class="bg-white rounded-xl border border-slate-300 p-4 text-center"><div class="text-xs text-slate-600">SEM COBRANÇA</div><div id="rSemCob" class="text-2xl font-black text-slate-600">0</div></div>
     <div class="bg-white rounded-xl border border-amber-300 p-4 text-center"><div class="text-xs text-amber-700">NÃO SELADAS</div><div id="rNaoEnc" class="text-2xl font-black text-amber-700">0</div></div>
     <div class="bg-white rounded-xl border border-sky-300 p-4 text-center"><div class="text-xs text-sky-700">EMITENTE CE</div><div id="rCeara" class="text-2xl font-black text-sky-700">0</div></div>
-    <div class="bg-white rounded-xl border border-slate-300 p-4 text-center"><div class="text-xs text-slate-500">CANCELADAS</div><div id="rCanc" class="text-2xl font-black text-slate-500">0</div></div>
-    <div class="bg-white rounded-xl border p-4 text-center"><div class="text-xs text-slate-500">ERROS</div><div id="rErros" class="text-2xl font-black text-slate-500">0</div></div>
+    <div class="bg-white rounded-xl border border-slate-300 p-4 text-center"><div class="text-xs text-slate-600">CANCELADAS</div><div id="rCanc" class="text-2xl font-black text-slate-500">0</div></div>
+    <div class="bg-white rounded-xl border p-4 text-center"><div class="text-xs text-slate-600">ERROS</div><div id="rErros" class="text-2xl font-black text-slate-500">0</div></div>
   </div>
 
   <div id="blocoResultado" class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
     <div class="p-4 bg-slate-50 border-b flex flex-wrap items-center justify-between gap-2">
-      <h2 class="font-bold"><i class="fa-solid fa-table text-slate-900 mr-1"></i>Resultado</h2>
+      <h2 class="font-bold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M9 10v10M15 10v10" fill="none" stroke="currentColor" stroke-width="2"/></svg>Resultado</h2>
       <div class="flex gap-2 items-center flex-wrap text-xs no-print">
-        <select id="filtro" onchange="PAG.page=1;renderTabela()" class="border border-slate-300 rounded-lg px-2 py-1">
+        <label for="filtro" class="text-slate-600">Filtro:</label>
+        <select id="filtro" class="border border-slate-300 rounded-lg px-2 py-1">
           <option value="todas">Todas</option>
           <option value="pagas">Pagas</option>
           <option value="apagar">A pagar</option>
@@ -177,44 +189,45 @@
           <option value="canc">Canceladas</option>
           <option value="erros">Erros / inválidas</option>
         </select>
-        <button onclick="exportarCSV()" class="sitram-primary text-white font-bold px-4 py-1.5 rounded-lg"><i class="fa-solid fa-file-csv mr-1"></i>Exportar CSV</button>
-        <button onclick="exportarXLSX()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold px-4 py-1.5 rounded-lg"><i class="fa-solid fa-file-excel mr-1 text-emerald-700"></i>Exportar XLSX</button>
-        <button onclick="imprimirResultado()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold px-4 py-1.5 rounded-lg"><i class="fa-solid fa-print mr-1"></i>Imprimir</button>
+        <button type="button" data-acao="exportarCSV" class="sitram-primary text-white font-bold px-4 py-1.5 rounded-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 4v6h6M8 15h8M8 18h5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Exportar CSV</button>
+        <button type="button" data-acao="exportarXLSX" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold px-4 py-1.5 rounded-lg"><svg class="ic text-emerald-700" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10l6 6v10H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 4v6h6M9 13l4 5m0-5-4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Exportar XLSX</button>
+        <button type="button" data-acao="imprimirResultado" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold px-4 py-1.5 rounded-lg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="14" width="10" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Imprimir</button>
       </div>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-xs text-left">
+        <caption class="sr-only">Resultado da consulta SITRAM por chave de acesso</caption>
         <thead class="sitram-navy text-white uppercase text-[11px]">
           <tr>
-            <th class="px-2 py-2">Chave de acesso</th>
-            <th class="px-2 py-2 text-center">cUF</th>
-            <th class="px-2 py-2">NF-e</th>
-            <th class="px-2 py-2">Situação NF</th>
-            <th class="px-2 py-2">Situação imposto</th>
-            <th class="px-2 py-2">Status</th>
-            <th class="px-2 py-2 col-sec">Destinatário</th>
-            <th class="px-2 py-2 col-sec">Valor R$</th>
+            <th scope="col" class="px-2 py-2">Chave de acesso</th>
+            <th scope="col" class="px-2 py-2 text-center">cUF</th>
+            <th scope="col" class="px-2 py-2">NF-e</th>
+            <th scope="col" class="px-2 py-2">Situação NF</th>
+            <th scope="col" class="px-2 py-2">Situação imposto</th>
+            <th scope="col" class="px-2 py-2">Status</th>
+            <th scope="col" class="px-2 py-2 col-sec">Destinatário</th>
+            <th scope="col" class="px-2 py-2 col-sec">Valor R$</th>
           </tr>
         </thead>
         <tbody id="tbody" class="divide-y divide-slate-200"></tbody>
       </table>
     </div>
     <div class="px-4 py-3 bg-slate-50 border-t flex flex-wrap items-center justify-between gap-2 text-xs no-print">
-      <span id="pagInfo" class="text-slate-500"></span>
+      <span id="pagInfo" class="text-slate-600" role="status"></span>
       <div class="flex items-center gap-2">
-        <label class="text-slate-500">Por página:</label>
-        <select id="perPage" onchange="PAG.perPage=+this.value;PAG.page=1;renderTabela()" class="border border-slate-300 rounded-lg px-2 py-1">
+        <label for="perPage" class="text-slate-600">Por página:</label>
+        <select id="perPage" class="border border-slate-300 rounded-lg px-2 py-1">
           <option value="50">50</option>
           <option value="100" selected>100</option>
           <option value="200">200</option>
           <option value="1000000">Todas</option>
         </select>
-        <button onclick="mudarPagina(-1)" class="bg-white border border-slate-300 hover:bg-slate-100 font-bold px-3 py-1 rounded-lg">‹ Anterior</button>
+        <button type="button" data-acao="mudarPagina" data-dir="-1" class="bg-white border border-slate-300 hover:bg-slate-100 font-bold px-3 py-1 rounded-lg">‹ Anterior</button>
         <span id="pagNum" class="text-slate-600 font-bold"></span>
-        <button onclick="mudarPagina(1)" class="bg-white border border-slate-300 hover:bg-slate-100 font-bold px-3 py-1 rounded-lg">Próxima ›</button>
+        <button type="button" data-acao="mudarPagina" data-dir="1" class="bg-white border border-slate-300 hover:bg-slate-100 font-bold px-3 py-1 rounded-lg">Próxima ›</button>
       </div>
     </div>
-    <p class="text-[11px] text-slate-400 px-4 py-2 nota-rodape">Regra: <strong>PAGA</strong> = “Paga/Parcelada/Déb. autuado” ou imposto “Pago”. <strong>A PAGAR</strong> = selada com imposto pendente. <strong>SEM COBRANÇA</strong> = selada, sem imposto a recolher. <strong>NÃO SELADA</strong> = portal responde “Não foram encontradas notas fiscais” — sele a nota e consulte de novo. <strong>CANCELADA</strong> = indicada no CSV como cancelada/denegada (não consultada no SITRAM). <strong>CE</strong> = cUF 23, emitente do Ceará, não consultado (só interestadual). Impressão compacta: destinatário/fato/valor ocultos; emitente e data de emissão sob a chave para caber 20+ linhas por página.</p>
+    <p class="text-[11px] text-slate-600 px-4 py-2 nota-rodape">Regra: <strong>PAGA</strong> = “Paga/Parcelada/Déb. autuado” ou imposto “Pago”. <strong>A PAGAR</strong> = selada com imposto pendente. <strong>SEM COBRANÇA</strong> = selada, sem imposto a recolher. <strong>NÃO SELADA</strong> = portal responde “Não foram encontradas notas fiscais” — sele a nota e consulte de novo. <strong>CANCELADA</strong> = indicada no CSV como cancelada/denegada (não consultada no SITRAM). <strong>CE</strong> = cUF 23, emitente do Ceará, não consultado (só interestadual). Impressão compacta: destinatário/fato/valor ocultos; emitente e data de emissão sob a chave para caber 20+ linhas por página.</p>
   </div>
 
 </main>
@@ -236,7 +249,7 @@
     <div>
       <strong>Apoio</strong>
       <p>Pix: <code class="donate-code" id="pix-chave" data-full="8eea81fc-cb40-4150-91fa-6ca829ada37f" title="8eea81fc-cb40-4150-91fa-6ca829ada37f">8eea81fc…da37f</code> <button class="btn-outline-l" type="button" data-copy="pix-chave">Copiar</button><br><small><a href="#" data-reveal="pix-chave" class="reveal-link">ver chave completa</a></small></p>
-      <p>Lightning: <code class="donate-code" id="ln-address" data-full="lnbc1p4tt3ccpp5fntekr0ya4r4zd6durklrznte0zsg5jv3zcv83sss4u4efd8d7gsdqqcqzzsxqrrsssp5xg8m0ydtzqprnym2ruqp4260au726czc86p5y2mpl575mp8avdcs9qxpqysgqsjawffjrlkwpa77wf9zvsjx99z833h0dvjqjh0nxqph75rrkghrhzrfwdhj0fqt57l0nwl69c2sgutmm40mgzhkmqy9dpzcje69u09qpaewhvg" title="Invoice única — clique em copiar">lnbc1p4…paewhvg (invoice única)</code> <button class="btn-outline-l" type="button" data-copy="ln-address">Copiar</button><br><small><a href="#" data-reveal="ln-address" class="reveal-link">ver invoice completa</a></small></p>
+      <p>Lightning: <code class="donate-code" id="ln-address" data-full="lnbc1p4tt3ccpp5fntekr0ya4r4zd6durklrznte0zsg5jv3zcv83sss4u4efd8d7gsdqqcqzzsxqrrsssp5xg8m0ydtzqprnym2ruqp4260au726czc86p5y2mpl575mp8avdcs9qxpqysgqsjawffjrlkwpa77wf9zvsjx99n833h0dvjqjh0nxqph75rrkghrhzrfwdhj0fqt57l0nwl69c2sgutmm40mgzhkmqy9dpzcje69u09qpaewhvg" title="Invoice única — clique em copiar">lnbc1p4…paewhvg (invoice única)</code> <button class="btn-outline-l" type="button" data-copy="ln-address">Copiar</button><br><small><a href="#" data-reveal="ln-address" class="reveal-link">ver invoice completa</a></small></p>
     </div>
   </div>
   <div class="wrap footer-base">
@@ -298,15 +311,19 @@ function urlDoModo(modo) {
   const saved = (localStorage.getItem(LS_KEY) || '').trim().replace(/\/$/, '');
   return saved || URL_ONLINE;
 }
+function pintarBotoesModo(modo) {
+  const on = $('btnModoOnline'), off = $('btnModoLocal');
+  if (!on || !off) return;
+  on.className = 'px-2 py-1 rounded-lg text-xs font-bold ' + (modo === 'online' ? 'bg-emerald-600 text-white' : 'bg-slate-600 hover:bg-slate-500 text-white');
+  off.className = 'px-2 py-1 rounded-lg text-xs font-bold ' + (modo === 'local' ? 'bg-emerald-600 text-white' : 'bg-slate-600 hover:bg-slate-500 text-white');
+  on.setAttribute('aria-pressed', String(modo === 'online'));
+  off.setAttribute('aria-pressed', String(modo === 'local'));
+}
 function aplicarModo(modo, persistir) {
   const url = urlDoModo(modo);
-  $('backendUrl').value = url;
+  if ($('backendUrl')) $('backendUrl').value = url;
   if (persistir) { localStorage.setItem(LS_MODE, modo); localStorage.setItem(LS_KEY, url); }
-  const on = $('btnModoOnline'), off = $('btnModoLocal');
-  if (on && off) {
-    on.className = 'px-2 py-1 rounded-lg text-xs font-bold ' + (modo === 'online' ? 'bg-emerald-600 text-white' : 'bg-slate-600 hover:bg-slate-500 text-white');
-    off.className = 'px-2 py-1 rounded-lg text-xs font-bold ' + (modo === 'local' ? 'bg-emerald-600 text-white' : 'bg-slate-600 hover:bg-slate-500 text-white');
-  }
+  pintarBotoesModo(modo);
   pingBackend();
 }
 const backend = () => (($('backendUrl').value || '').trim().replace(/\/$/, '') || urlDoModo(detectarModoInicial()));
@@ -323,6 +340,7 @@ function salvarBackendUrl() {
   if (v === URL_ONLINE) localStorage.setItem(LS_MODE, 'online');
   else if (v.includes('127.0.0.1') || v.includes('localhost')) localStorage.setItem(LS_MODE, 'local');
   else localStorage.setItem(LS_MODE, 'custom');
+  pintarBotoesModo(localStorage.getItem(LS_MODE));
   log('URL do backend salva: ' + v);
   pingBackend();
 }
@@ -333,10 +351,10 @@ async function pingBackend() {
   const urls = [base + '/api/status', base + '/'];
   for (const u of urls) {
     try {
-      const r = await fetch(u, { mode: 'cors' });
+      const r = await fetch(u, { mode: 'cors', cache: 'no-store' });
       if (r.ok) {
         $('backendStatus').textContent = 'online';
-        $('backendStatus').className = 'px-2 py-1 rounded-full bg-emerald-600 text-white';
+        $('backendStatus').className = 'px-2 py-1 rounded-full bg-emerald-700 text-white';
         setTimeout(verificarSaudeApiSitram, 100);
         return true;
       }
@@ -344,7 +362,7 @@ async function pingBackend() {
   }
   const isLocal = /127\.0\.0\.1|localhost/i.test(base);
   $('backendStatus').textContent = isLocal ? 'offline — inicie o backend local' : 'offline — confira a URL do Render';
-  $('backendStatus').className = 'px-2 py-1 rounded-full bg-rose-600 text-white';
+  $('backendStatus').className = 'px-2 py-1 rounded-full bg-rose-700 text-white';
   return false;
 }
 
@@ -352,7 +370,7 @@ async function verificarSaudeApiSitram() {
   const box = $('alertaApiSitram'), tit = $('alertaApiTitulo'), msg = $('alertaApiMsg');
   if (!box) return;
   try {
-    const r = await fetch(backend() + '/api/sitram/health', { mode: 'cors' });
+    const r = await fetch(backend() + '/api/sitram/health', { mode: 'cors', cache: 'no-store' });
     if (!r.ok) {
       box.className = 'no-print rounded-2xl border p-4 text-sm border-rose-300 bg-rose-50 text-rose-900';
       tit.textContent = 'Não foi possível verificar a API SITRAM';
@@ -380,7 +398,10 @@ async function verificarSaudeApiSitram() {
 
 // ---------- entrada ----------
 const dz = $('dropzone'), fi = $('fileInput');
-dz.onclick = () => fi.click();
+dz.addEventListener('click', () => fi.click());
+dz.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); }
+});
 ['dragover', 'dragenter'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drop-active'); }));
 ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drop-active'); }));
 dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) lerArquivos(e.dataTransfer.files); });
@@ -497,6 +518,12 @@ function adicionarChaveUnica() {
   $('chaveUnica').value = '';
   salvarLote(); atualizarPainelChaves();
 }
+function progredir(pct) {
+  const bar = $('progressBar');
+  const v = Math.max(0, Math.min(100, Math.round(pct)));
+  if (bar) bar.value = v;
+  $('progressPct').textContent = v + '%';
+}
 function limparTudo() {
   CHAVES = []; RESULTADOS = []; INFO_MAP = {};
   ESTAT = { lidas: 0, duplicadas: 0, invalidas: 0, ceara: 0, fora: 0, canc: 0 };
@@ -504,7 +531,7 @@ function limparTudo() {
   try { localStorage.removeItem('sitram_ultimo_lote'); } catch (e) {}
   $('pasteArea').value = ''; $('fileInfo').textContent = '';
   atualizarPainelChaves(); renderTabela(); atualizarResumo();
-  $('progressBar').style.width = '0%'; $('progressLabel').textContent = 'Aguardando consulta…'; $('progressPct').textContent = '';
+  progredir(0); $('progressLabel').textContent = 'Aguardando consulta…';
   log('Lote limpo.');
 }
 function salvarLote() {
@@ -573,8 +600,7 @@ async function consultarLista(foraKeys, rotulo) {
         try { const r = await fetchComRetry(backend() + '/api/sitram/consulta?chave=' + chave, {}, 2); r.consultado_em = agora; RESULTADOS.push(r); }
         catch (err) { RESULTADOS.push({ chave, ok: false, status: 'ERRO', erro: 'falha após 2 tentativas: ' + err, pago: null, consultado_em: agora }); }
         concluidas++;
-        const pct = Math.round((RESULTADOS.length) / CHAVES.length * 100);
-        $('progressBar').style.width = pct + '%'; $('progressPct').textContent = pct + '%';
+        progredir(RESULTADOS.length / CHAVES.length * 100);
         $('progressLabel').textContent = cancelado ? `Cancelado ${concluidas}/${totalFora}…` : `Consultando ${concluidas}/${totalFora} (fora-CE)…`;
         renderTabela(); atualizarResumo();
       }
@@ -598,14 +624,14 @@ async function consultarLote() {
   if (cancKeys.length) log(`${cancKeys.length} chave(s) CANCELADA/DENEGADA no CSV, sem consultar SITRAM.`);
   if (invKeys.length) log(`${invKeys.length} chave(s) inválida(s) (DV/modelo), sem consultar.`);
   if (!foraKeys.length) {
-    $('progressBar').style.width = '100%'; $('progressPct').textContent = '100%';
+    progredir(100);
     $('progressLabel').textContent = `Concluído: sem consulta SITRAM (${ceKeys.length} CE + ${cancKeys.length} canc. + ${invKeys.length} invál.).`;
     $('btnConsultar').disabled = false; $('btnCancelar').classList.add('hidden');
     ordenarERender(); return;
   }
   log(`Consultando ${foraKeys.length} chave(s) de fora-CE via POST /api/sitram/lote…`);
   await consultarLista(foraKeys, '');
-  $('progressBar').style.width = '100%'; $('progressPct').textContent = '100%';
+  progredir(100);
   $('progressLabel').textContent = `Concluído: ${RESULTADOS.length} chave(s) (${foraKeys.length} consultadas + ${ceKeys.length} CE + ${cancKeys.length} canc. + ${invKeys.length} invál.).`;
   $('btnConsultar').disabled = false; $('btnCancelar').classList.add('hidden');
   ordenarERender();
@@ -709,7 +735,7 @@ function renderTabela() {
   const tb = $('tbody'); tb.innerHTML = '';
   const lista = RESULTADOS.filter(passaFiltro);
   if (!lista.length) {
-    tb.innerHTML = '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Nenhum resultado ainda. Carregue as chaves e clique em “Consultar lote”.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="8" class="px-4 py-6 text-center text-slate-600">Nenhum resultado ainda. Carregue as chaves e clique em “Consultar lote”.</td></tr>';
     if ($('pagInfo')) $('pagInfo').textContent = '';
     if ($('pagNum')) $('pagNum').textContent = '';
     return;
@@ -727,7 +753,7 @@ function renderTabela() {
       : `<span class="font-mono">${cuf}</span>`;
     const sub = [emitente, fmtData(r.data_fato_gerador)].filter(v => v && v !== '—').join(' · ');
     const tr = document.createElement('tr'); tr.className = 'hover:bg-slate-50';
-    tr.innerHTML = `<td class="px-2 py-2 font-mono whitespace-nowrap keycell">${esc(r.chave) || '—'}${sub ? `<span class="keysub">${esc(sub)}</span>` : ''}</td>` + `<td class="px-2 py-2 text-center whitespace-nowrap">${cufBadge}</td>` + `<td class="px-2 py-2 whitespace-nowrap">${esc(numeroExibido(r))}</td>` + `<td class="px-2 py-2">${esc(r.situacao_nf || (r.encontrada === false ? '—' : (r.erro || '—')))}</td>` + `<td class="px-2 py-2">${esc(r.situacao_imposto || '—')}</td>` + `<td class="px-2 py-2"><span title="${esc(dica)}" class="px-2 py-1 rounded-full font-bold ${cls}">${esc(txt)}</span></td>` + `<td class="px-2 py-2 col-sec">${esc(r.destinatario) || '—'}</td>` + `<td class="px-2 py-2 text-right col-sec whitespace-nowrap">${esc(fmtValor(r.valor_total))}</td>`;
+    tr.innerHTML = `<td class="px-2 py-2 font-mono whitespace-nowrap keycell">${esc(r.chave) || '—'}${sub ? `<span class="keysub">${esc(sub)}</span>` : ''}</td>` + `<td class="px-2 py-2 text-center whitespace-nowrap">${cufBadge}</td>` + `<td class="px-2 py-2 whitespace-nowrap">${esc(numeroExibido(r))}</td>` + `<td class="px-2 py-2">${esc(r.situacao_nf || (r.encontrada === false ? '—' : (r.erro || '—')))}</td>` + `<td class="px-2 py-2">${esc(r.situacao_imposto || '—')}</td>` + `<td class="px-2 py-2"><span title="${esc(dica)}" class="px-2 py-1 rounded-full font-bold ${esc(cls)}">${esc(txt)}</span></td>` + `<td class="px-2 py-2 col-sec">${esc(r.destinatario) || '—'}</td>` + `<td class="px-2 py-2 text-right col-sec whitespace-nowrap">${esc(fmtValor(r.valor_total))}</td>`;
     tb.appendChild(tr);
   }
   if ($('pagInfo')) $('pagInfo').textContent = window.__printingAll ? `${lista.length} linhas (impressão: todas)` : `Mostrando ${ini + 1}–${Math.min(ini + PAG.perPage, lista.length)} de ${lista.length} (filtro) · ${RESULTADOS.length} no total`;
@@ -750,10 +776,10 @@ function atualizarResumo() {
 function atualizarCabecalhoImpressao() {
   const el = $('printHead');
   if (!el) return;
-  if (!RESULTADOS.length) { el.innerHTML = ''; return; }
+  if (!RESULTADOS.length) { el.textContent = ''; return; }
   const n = (id) => (document.getElementById(id) || {}).textContent || '0';
   const dt = new Date().toLocaleString('pt-BR');
-  el.innerHTML = `<strong>Relatório SITRAM/SEFAZ-CE</strong> — emitido em ${dt} · Total ${n('rTotal')} · Pagas ${n('rPagas')} · A pagar ${n('rAPagar')} · Sem cobrança ${n('rSemCob')} · Não seladas ${n('rNaoEnc')} · CE ${n('rCeara')} · Canceladas ${n('rCanc')} · Erros ${n('rErros')} · Filtro: ${($('filtro').selectedOptions[0] || {}).text || 'Todas'}`;
+  el.textContent = `Relatório SITRAM/SEFAZ-CE — emitido em ${dt} · Total ${n('rTotal')} · Pagas ${n('rPagas')} · A pagar ${n('rAPagar')} · Sem cobrança ${n('rSemCob')} · Não seladas ${n('rNaoEnc')} · CE ${n('rCeara')} · Canceladas ${n('rCanc')} · Erros ${n('rErros')} · Filtro: ${($('filtro').selectedOptions[0] || {}).text || 'Todas'}`;
 }
 function imprimirResultado() {
   if (!RESULTADOS.length) { alert('Nada para imprimir. Consulte o lote primeiro.'); return; }
@@ -795,9 +821,9 @@ function imprimirResultado() {
     + '</style></head><body>'
     + '<h1>Relatório SITRAM/SEFAZ-CE</h1><p class="meta">Emitido em ' + escH(dt) + ' · Filtro: ' + escH(filtroTxt) + ' · Fonte: portal-sitram.sefaz.ce.gov.br via backend (proxy)</p>'
     + '<div class="res"><div>Total: <b>' + lista.length + '</b></div><div class="k-pagas">Pagas: <b>' + cPagas + '</b></div><div class="k-apagar">A pagar: <b>' + cAPagar + '</b></div><div class="k-semcob">Sem cobrança: <b>' + cSemCob + '</b></div><div class="k-naosel">Não seladas: <b>' + cNaoEnc + '</b></div><div class="k-ce">CE: <b>' + cCeara + '</b></div><div class="k-canc">Canceladas: <b>' + cCanc + '</b></div><div class="k-erros">Erros: <b>' + cErros + '</b></div></div>'
-    + '<div class="no-p" style="margin-bottom:8px;"><button onclick="window.print()" style="padding:6px 14px;font-weight:bold;cursor:pointer;">Imprimir / Salvar PDF</button></div>'
-    + '<table><thead><tr><th>Chave de acesso</th><th>cUF</th><th>NF-e</th><th>Situação NF</th><th>Situação imposto</th><th>Status</th></tr></thead><tbody>' + linhas + '</tbody></table>'
-    + '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>';
+    + '<div class="no-p" style="margin-bottom:8px;"><button id="btn-imp" type="button" style="padding:6px 14px;font-weight:bold;cursor:pointer;">Imprimir / Salvar PDF</button></div>'
+    + '<table><caption style="position:absolute;left:-9999px">Resultado da consulta SITRAM</caption><thead><tr><th scope="col">Chave de acesso</th><th scope="col">cUF</th><th scope="col">NF-e</th><th scope="col">Situação NF</th><th scope="col">Situação imposto</th><th scope="col">Status</th></tr></thead><tbody>' + linhas + '</tbody></table>'
+    + '<script>window.onload=function(){document.getElementById("btn-imp").addEventListener("click",function(){window.print();});setTimeout(function(){window.print();},300);};<\/script></body></html>';
   let win = null;
   try { win = window.open('', '_blank'); } catch (e) { win = null; }
   if (win) {
@@ -839,9 +865,41 @@ function linhaExport(r) {
   const info = INFO_MAP[r.chave] || {};
   return { chave: r.chave || '', cuf: (r.chave || '').slice(0, 2), numero: r.numero ?? '', numero_csv: info.numero_csv || '', selo: r.selo ?? '', situacao_nf: r.situacao_nf || '', situacao_imposto: r.situacao_imposto || '', status: r.status || '', paga: r.pago === true ? 'SIM' : (r.pago === false ? 'NAO' : ''), indicador_sefaz: info.sefaz || info.indicador_csv || '', valor_csv: info.valor_csv || '', emitente: r.emitente || '', destinatario: r.destinatario || '', fato_gerador: r.data_fato_gerador || '', valor_total: r.valor_total ?? '', consultado_em: (r.consultado_em || '').slice(0, 19).replace('T', ' '), arquivo_origem: info.arquivo || '', linha_original: info.linha || '', erro_acao: r.erro || r.acao || '' };
 }
-function exportarXLSX() {
+// A lib XLSX (923 KB) só é buscada quando o usuário clica em "Exportar XLSX".
+const XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js';
+let xlsxCarregando = null;
+function carregarXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!xlsxCarregando) xlsxCarregando = carregarScriptExterno(XLSX_URL).catch(e => {
+    // Libera a memória e permite recarregar quando o navegador estiver online de novo.
+    document.querySelectorAll(`script[src="${XLSX_URL}"]`).forEach(s => s.remove());
+    xlsxCarregando = null;
+    throw e;
+  });
+  return xlsxCarregando;
+}
+function carregarScriptExterno(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve(window.XLSX);
+    s.onerror = () => reject(new Error('lib não carregou'));
+    document.head.appendChild(s);
+  });
+}
+async function exportarXLSX() {
   if (!RESULTADOS.length) { alert('Nada para exportar.'); return; }
-  if (typeof XLSX === 'undefined') { alert('Lib XLSX não carregou (sem internet?). Use Exportar CSV.'); return; }
+  let XLSX = window.XLSX;
+  if (!XLSX) {
+    const btn = document.querySelector('[data-acao="exportarXLSX"]');
+    const rotulo = btn ? btn.dataset.rotulo || btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Carregando XLSX…'; }
+    try { XLSX = await carregarXLSX(); }
+    catch (e) { XLSX = null; }
+    if (btn) { btn.disabled = false; btn.innerHTML = rotulo; }
+  }
+  if (!XLSX) { alert('Lib XLSX não carregou (sem internet?). Use Exportar CSV.'); return; }
   const ws = XLSX.utils.json_to_sheet(RESULTADOS.map(linhaExport));
   ws['!cols'] = [{ wch: 46 }, { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 28 }, { wch: 20 }, { wch: 14 }, { wch: 8 }, { wch: 14 }, { wch: 12 }, { wch: 30 }, { wch: 30 }, { wch: 13 }, { wch: 14 }, { wch: 17 }, { wch: 22 }, { wch: 50 }, { wch: 40 }];
   const wb = XLSX.utils.book_new();
@@ -850,22 +908,33 @@ function exportarXLSX() {
   log('XLSX exportado (' + RESULTADOS.length + ' linhas).');
 }
 
+// Botões da página: data-acao -> função (sem onclick inline, compatível com CSP).
+const ACOES = {
+  usarTextoColado, adicionarChaveUnica, limparTudo, cancelarConsulta, reconsultarPendentes,
+  consultarLote, exportarCSV, exportarXLSX, imprimirResultado,
+  mudarPagina: (btn) => mudarPagina(+btn.dataset.dir)
+};
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-acao]');
+  if (!btn) return;
+  const fn = ACOES[btn.dataset.acao];
+  if (fn) fn(btn);
+});
+
 (function init() {
+  document.querySelectorAll('[data-acao="exportarXLSX"]').forEach(b => { b.dataset.rotulo = b.innerHTML; });
   const modo = detectarModoInicial();
   const url = urlDoModo(modo);
   $('backendUrl').value = url;
-  const on = $('btnModoOnline'), off = $('btnModoLocal');
-  if (on && off) {
-    on.className = 'px-2 py-1 rounded-lg text-xs font-bold ' + (modo === 'online' ? 'bg-emerald-600 text-white' : 'bg-slate-600 hover:bg-slate-500 text-white');
-    off.className = 'px-2 py-1 rounded-lg text-xs font-bold ' + (modo === 'local' ? 'bg-emerald-600 text-white' : 'bg-slate-600 hover:bg-slate-500 text-white');
-  }
+  pintarBotoesModo(modo);
   $('btnModoOnline').addEventListener('click', () => aplicarModo('online', true));
   $('btnModoLocal').addEventListener('click', () => aplicarModo('local', true));
   $('backendUrl').addEventListener('change', () => { localStorage.setItem(LS_MODE, 'custom'); pingBackend(); });
   $('btnSalvarBackend').addEventListener('click', salvarBackendUrl);
   $('backendUrl').addEventListener('keydown', e => { if (e.key === 'Enter') salvarBackendUrl(); });
   $('btnRecheckApi').addEventListener('click', verificarSaudeApiSitram);
-  $('filtro').addEventListener('change', atualizarCabecalhoImpressao);
+  $('filtro').addEventListener('change', () => { PAG.page = 1; renderTabela(); atualizarCabecalhoImpressao(); });
+  $('perPage').addEventListener('change', () => { PAG.perPage = +$('perPage').value; PAG.page = 1; renderTabela(); });
   pingBackend();
   setInterval(verificarSaudeApiSitram, 10 * 60 * 1000);
   restaurarLote();
